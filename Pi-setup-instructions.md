@@ -8,11 +8,24 @@
 2. After base is installed configure locale and timezone:
 
     ```
-    dpkg-reconfigure locales
-    dpkg-reconfigure tzdata
+    sudo dpkg-reconfigure locales
+    sudo dpkg-reconfigure tzdata
     ```
 
-3. Install [WiringPi](http://wiringpi.com/download-and-install/)
+3. Change /etc/fstab to:
+
+    ```
+    /dev/mmcblk0p1  /boot           vfat    defaults,ro          0       2
+    /dev/mmcblk0p2  /               ext4    defaults,noatime,data=journal,journal_checksum,barrier=1  0       1
+    ```
+
+4. Enable fsck on every boot to fix errors by setting `FSCKFIX=yes` in /etc/default/rcS and
+
+    ```
+    sudo tune2fs -c 1 /dev/mmcblk0p2
+    ```
+
+5. Install [WiringPi](http://wiringpi.com/download-and-install/)
 
     ```
     sudo apt-get install git-core
@@ -68,3 +81,4 @@
 
 # Connect with the server to listen for commands
 
+1. 
