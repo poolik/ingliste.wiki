@@ -32,6 +32,8 @@
     git clone git://git.drogon.net/wiringPi
     cd wiringPi
     ./build
+    sudo rm /usr/local/lib/libwiringPi.so
+    sudo ln -s /home/pi/wiringPi/wiringPi/libwiringPi.so.2.31 /usr/local/lib/libwiringPi.so
     ```
 
 # Communication with the Air Conditioning unit
@@ -81,4 +83,41 @@
 
 # Connect with the server to listen for commands
 
-1. 
+1. Install [UTMSkeeper](http://mintakaconciencia.net/squares/umtskeeper/) for setting up and keeping the 3G connection.
+
+    ```
+    sudo apt-get install usb-modeswitch ppp
+    cd ~
+    mkdir umtskeeper
+    cd umtskeeper
+    wget "http://mintakaconciencia.net/squares/umtskeeper/src/umtskeeper.tar.gz"
+    tar -xzvf umtskeeper.tar.gz
+    chmod +x sakis3g umtskeeper
+    ```
+
+2. Add `usb_modeswitch` command to run on boot to switch the Huawei E367 3G dongle to modem mode. Add the following to `/etc/rc.local`
+
+    ```
+    sudo usb_modeswitch -v 0x12d1 -p 0x1446 -V 0x12d1 -P 0x1506 -m 0x01 -M 55534243123456780000000000000011062000000100000000000000000000  -I
+    ```
+
+3. Start the connection on boot, by adding the following to `/etc/rc.local`
+
+    ```
+    /home/pi/umtskeeper/umtskeeper --sakisoperators "USBINTERFACE='0' OTHER='USBMODEM' USBMODEM='12d1:1506' SIM_PIN='0000' APN='CUSTOM_APN' CUSTOM_APN='internet.emt.ee' APN_USER='0' APN_PASS='0'" --sakisswitches "--sudo --console" --devicename 'Huawei' --log --silent --monthstart 1 --nat 'no' --nostats > /dev/null 2>&1 &
+    ```
+
+4. Install node.js
+
+    ```
+    wget http://node-arm.herokuapp.com/node_latest_armhf.deb
+    sudo dpkg -i node_latest_armhf.deb
+    cd ~/ingliste
+    npm install
+    ```
+
+5. Start the node.js client on boot, by adding the following to `/etc/rc.local`
+
+    ```
+    su pi -c 'node /home/pi/ingliste/client.js > /dev/null 2>&1 &'
+    ```
