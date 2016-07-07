@@ -95,19 +95,33 @@
     chmod +x sakis3g umtskeeper
     ```
 
-2. Add `usb_modeswitch` command to run on boot to switch the Huawei E367 3G dongle to modem mode. Add the following to `/etc/rc.local`
+2. Add the following to the beginning of `/lib/udev/rules.d/40-usb_modeswitch.rules`
 
     ```
-    sudo usb_modeswitch -v 0x12d1 -p 0x1446 -V 0x12d1 -P 0x1506 -m 0x01 -M 55534243123456780000000000000011062000000100000000000000000000  -I
+    # Huawei E173
+    ATTRS{idVendor}=="12d1", ATTRS{idProduct}=="1446", RUN+="usb_modeswitch '%b/%k'"
     ```
 
-3. Start the connection on boot, by adding the following to `/etc/rc.local`
+3. Create the following file `/etc/usb_modeswitch.d/12d1:1446`
+
+    ```
+    DefaultVendor= 0x12d1
+    DefaultProduct=0x1446
+
+    TargetVendor=0x12d1
+    TargetProductList="1506"
+
+    MessageContent="55534243123456780000000000000011062000000100000000000000000000"
+    WaitBefore=3
+    ```
+
+4. Start the connection on boot, by adding the following to `/etc/rc.local`
 
     ```
     /home/pi/umtskeeper/umtskeeper --sakisoperators "USBINTERFACE='0' OTHER='USBMODEM' USBMODEM='12d1:1506' SIM_PIN='0000' APN='CUSTOM_APN' CUSTOM_APN='internet.emt.ee' APN_USER='0' APN_PASS='0'" --sakisswitches "--sudo --console" --devicename 'Huawei' --log --silent --monthstart 1 --nat 'no' --nostats > /dev/null 2>&1 &
     ```
 
-4. Install node.js
+5. Install node.js
 
     ```
     wget http://node-arm.herokuapp.com/node_latest_armhf.deb
@@ -116,7 +130,7 @@
     npm install
     ```
 
-5. Start the node.js client on boot, by adding the following to `/etc/rc.local`
+6. Start the node.js client on boot, by adding the following to `/etc/rc.local`
 
     ```
     su pi -c 'node /home/pi/ingliste/client.js > /dev/null 2>&1 &'
